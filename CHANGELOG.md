@@ -3,6 +3,40 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.2.5](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.5) — 2026-12-04
+
+
+### 🐛 Fixes
+
+- **ci:** Override vulnerable transitive deps for security audit ([`55d3c48`](https://github.com/sorinirimies/pi-edit-first/commit/55d3c486ab5eb285a6fcb4f5703ed6f4efe0e45e))
+
+### 🔧 Build & CI
+
+- **deps:** Bump Gitea workflow actions ([`db32c9d`](https://github.com/sorinirimies/pi-edit-first/commit/db32c9d783da1df97d824371491c1adfe73fbbf5))
+- **deps:** Bump taiki-e/install-action from 2.88.1 to 2.90.3 (#10) ([`152bd7f`](https://github.com/sorinirimies/pi-edit-first/commit/152bd7febf4f62ac88d0b3370ff6d1fec2d6adc2))
+- **deps:** Bump Gitea workflow actions ([`4c61ddb`](https://github.com/sorinirimies/pi-edit-first/commit/4c61ddb08962cd48d21ea8324bf3045b1f458c73))
+- **auto-merge:** Gate on dependabot/ head branch, not actor (#12) ([`a3d3c7c`](https://github.com/sorinirimies/pi-edit-first/commit/a3d3c7cb2ee2d9ba32fef45501c586c39997ebaa))
+- **deps:** Bump hustcer/setup-nu from 3.29 to 3.30 (#11) ([`702cb29`](https://github.com/sorinirimies/pi-edit-first/commit/702cb295a6d699a1714bf1b99c6aa1657879ca81))
+- **deps:** Bump taiki-e/install-action from 2.90.3 to 2.90.6 (#13) ([`39aa8a3`](https://github.com/sorinirimies/pi-edit-first/commit/39aa8a3228b2385031793cb5ce49bf7da1df21de))
+- **deps:** Bump Gitea workflow actions ([`a5fab46`](https://github.com/sorinirimies/pi-edit-first/commit/a5fab468a7720dc70a0a1cdbc8d08181233f8f20))
+- **deps:** Open an issue when the nightly fails; fix header comment ([`d4ef998`](https://github.com/sorinirimies/pi-edit-first/commit/d4ef99805a48d8965743c7036ce82921482a8a73))
+- **deps:** Move the nightly failure notice into scripts/ci/notify_failure.nu ([`2be543e`](https://github.com/sorinirimies/pi-edit-first/commit/2be543e33873c17ec88ca0ae289492d99ce2a177))
+- **deps:** Bump taiki-e/install-action from 2.90.6 to 2.90.11 (#15) ([`9f616f2`](https://github.com/sorinirimies/pi-edit-first/commit/9f616f2af75069051b12fee3a0c5f59e16cd1c51))
+- **deps:** Bump Gitea workflow actions ([`0a1c125`](https://github.com/sorinirimies/pi-edit-first/commit/0a1c1257b1ed1f9bb2019ee3039462d85b4cea2e))
+
+### 🧹 Chores
+
+- Nightly dev-tooling lockfile update 2026-11-09 (not released) ([`3fa44dc`](https://github.com/sorinirimies/pi-edit-first/commit/3fa44dc1784d156db9dc397f7826d4fd7bf5ccdf))
+- Nightly dev-tooling lockfile update 2026-11-10 (not released) ([`2f603e3`](https://github.com/sorinirimies/pi-edit-first/commit/2f603e3f94c1c204d7c91ce2b8d3ba2ea9d35d07))
+- Nightly dev-tooling lockfile update 2026-11-11 (not released) ([`0195e56`](https://github.com/sorinirimies/pi-edit-first/commit/0195e5668233527d2aa81a23093b122499e719ee))
+- Nightly dev-tooling lockfile update 2026-11-12 (not released) ([`0c92152`](https://github.com/sorinirimies/pi-edit-first/commit/0c921526d748380cdfa8192e3ccd16c3c89e57b1))
+- Nightly dev-tooling lockfile update 2026-11-13 (not released) ([`ce1cc60`](https://github.com/sorinirimies/pi-edit-first/commit/ce1cc605f62938b44548b39effdcdab460711e4a))
+- Nightly dev-tooling lockfile update 2026-11-17 (not released) ([`9cdf9b9`](https://github.com/sorinirimies/pi-edit-first/commit/9cdf9b9ce89a891df894bc5d9b56daa3d37c4900))
+- Nightly dev-tooling lockfile update 2026-11-18 (not released) ([`4907891`](https://github.com/sorinirimies/pi-edit-first/commit/49078919ab8d269350027cea0b5dfd9c68c62ab4))
+- Nightly dev-tooling lockfile update 2026-11-20 (not released) ([`cfbf194`](https://github.com/sorinirimies/pi-edit-first/commit/cfbf1941d17f38a461e77c02d260105155fca5da))
+- Nightly dev-tooling lockfile update 2026-11-21 (not released) ([`24d2208`](https://github.com/sorinirimies/pi-edit-first/commit/24d2208abbc939010e7f7a0c8ee5b328fdf2542f))
+- Nightly dev-tooling lockfile update 2026-11-22 (not released) ([`90291d6`](https://github.com/sorinirimies/pi-edit-first/commit/90291d6c210238d0d95dc2394b69ce3db3dcc9e1))
+- Nightly dev-tooling lockfile update 2026-11-24 (not released) ([`3fbc5af`](https://github.com/sorinirimies/pi-edit-first/commit/3fbc5af95a8fb7a6c7494e0e5922f6ccb6d1f06a))
 ## [0.2.4](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.4) — 2026-11-08
 
 

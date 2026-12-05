@@ -3,6 +3,16 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.2.6](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.6) — 2026-12-05
+
+
+### 🐛 Fixes
+
+- Read both npm pack --json shapes in the quality gate (npm 12) ([`98ccf71`](https://github.com/sorinirimies/pi-edit-first/commit/98ccf712729814b22e3f352bc6f665e87ffcecc0))
+
+### 🔧 Build & CI
+
+- Run macOS nightly in macos.yml, not on every push ([`280286c`](https://github.com/sorinirimies/pi-edit-first/commit/280286ca1de800b9a48d2ad864cdbfe52a215649))
 ## [0.2.5](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.5) — 2026-12-04
 
 

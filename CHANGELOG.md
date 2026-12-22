@@ -3,6 +3,29 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.2.7](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.7) — 2026-12-22
+
+
+### 🐛 Fixes
+
+- **ci:** Override vulnerable semver dependency ([`09aa410`](https://github.com/sorinirimies/pi-edit-first/commit/09aa410eae6f2cbf4b1128f3ac375bdc5e735d61))
+
+### 🔧 Build & CI
+
+- Mirror the default branch and tags to Codeberg ([`bbca2a2`](https://github.com/sorinirimies/pi-edit-first/commit/bbca2a266d5ca14e39f743fb44a07a81d8a71b22))
+- Skip the Git LFS pre-push check when mirroring to Codeberg ([`bc63e79`](https://github.com/sorinirimies/pi-edit-first/commit/bc63e7936dfff013bc91fbca91676a8950db3940))
+- **deps:** Bump Gitea workflow actions ([`c70fcf2`](https://github.com/sorinirimies/pi-edit-first/commit/c70fcf23f980eab18504edc319935f429c3d4332))
+- Move Codeberg mirror push into a tested nu script ([`fc9120b`](https://github.com/sorinirimies/pi-edit-first/commit/fc9120b824a374ef0253f9294b54da530c170998))
+- **deps:** Bump taiki-e/install-action from 2.90.11 to 2.90.17 (#16) ([`cf87f4a`](https://github.com/sorinirimies/pi-edit-first/commit/cf87f4a3af573bbd18061c5e18a585dd011d9498))
+- **deps:** Bump taiki-e/install-action from 2.90.17 to 2.90.19 (#18) ([`084726a`](https://github.com/sorinirimies/pi-edit-first/commit/084726a30a159c3a5103a06f1a7697d2a3c44b2a))
+- **deps:** Bump Gitea workflow actions ([`f657c35`](https://github.com/sorinirimies/pi-edit-first/commit/f657c35c5e0d43d6103e5e21e7c7519ef1f0dcc0))
+- **deps:** Bump taiki-e/install-action from 2.90.19 to 2.91.3 (#19) ([`9324dbe`](https://github.com/sorinirimies/pi-edit-first/commit/9324dbe02fd151dc209d939662f9fe5c2e01bd25))
+- **deps:** Bump Gitea workflow actions ([`92e0998`](https://github.com/sorinirimies/pi-edit-first/commit/92e0998a5a67e9112dc836814b614b7e49267301))
+- **deps:** Bump actions/setup-node from 7.1.0 to 7.2.0 (#17) ([`7a0b9cf`](https://github.com/sorinirimies/pi-edit-first/commit/7a0b9cf172f2ea684cebcb3025220d4278da39fe))
+
+### 🧹 Chores
+
+- **license:** Dual license under MIT OR Apache-2.0 ([`f99304b`](https://github.com/sorinirimies/pi-edit-first/commit/f99304b7a1020878e115eb414a754b9d8692fe85))
 ## [0.2.6](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.6) — 2026-12-05
 
 

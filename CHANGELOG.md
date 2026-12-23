@@ -3,6 +3,12 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.2.9](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.9) — 2026-12-23
+
+
+### 🐛 Fixes
+
+- **ci:** Reject stale dependency update artifacts ([`7c216cc`](https://github.com/sorinirimies/pi-edit-first/commit/7c216cc3bb68b49073f9dbded2bfa9c837bfef45))
 ## [0.2.7](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.7) — 2026-12-22
 
 

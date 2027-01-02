@@ -3,6 +3,18 @@
 Generated from [Conventional Commits](https://www.conventionalcommits.org) by
 [git-cliff](https://git-cliff.org). Do not edit by hand.
 
+## [0.2.10](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.10) — 2027-01-02
+
+
+### 🐛 Fixes
+
+- **ci:** Override vulnerable minimatch and settle pi-ai's AWS pin ([`89eea3c`](https://github.com/sorinirimies/pi-edit-first/commit/89eea3cb4701b7d659fba5a9c3f602e4844dd70e))
+- Guard every reading of a write path on both pi generations ([`9b77da0`](https://github.com/sorinirimies/pi-edit-first/commit/9b77da04b83bb530771f5b369834b1d836be4ed8))
+
+### 🔧 Build & CI
+
+- **deps:** Bump taiki-e/install-action from 2.91.3 to 2.91.8 (#20) ([`d73d5da`](https://github.com/sorinirimies/pi-edit-first/commit/d73d5da46ca5625dcaf3bc4ab0ab2a216453c4ae))
+- **deps:** Bump Gitea workflow actions ([`8fb51c9`](https://github.com/sorinirimies/pi-edit-first/commit/8fb51c938e3b3d557879795acedf5aec7ef73582))
 ## [0.2.9](https://github.com/sorinirimies/pi-edit-first/releases/tag/v0.2.9) — 2026-12-23
 
 

@@ -3,7 +3,12 @@ import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync } from "node:
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import editFirst, { countLinesCapped, matchesIgnore, resolveToolPath } from "../extensions/edit-first.ts";
+import editFirst, {
+	countLinesCapped,
+	matchesIgnore,
+	resolveToolPath,
+	toolPathCandidates,
+} from "../extensions/edit-first.ts";
 
 const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join("\n");
 
@@ -20,15 +25,20 @@ describe("resolveToolPath", () => {
 		expect(resolveToolPath("../up.ts", cwd, home, "linux")).toBe(r(cwd, "../up.ts"));
 	});
 
-	it("strips a leading @ (pi's file-mention syntax)", () => {
-		expect(resolveToolPath("@src/a.ts", cwd, home, "linux")).toBe(r(cwd, "src/a.ts"));
-		expect(resolveToolPath("@/abs/a.ts", cwd, home, "linux")).toBe(r("/abs/a.ts"));
+	it("resolves one spelling as written; the @ readings are the caller's job (see path-identity.test.ts)", () => {
+		expect(resolveToolPath("@src/a.ts", cwd, home, "linux")).toBe(r(cwd, "@src/a.ts"));
+		expect(resolveToolPath("@/abs/a.ts", cwd, home, "linux")).toBe(r(cwd, "@/abs/a.ts")); // not absolute: the @ leads
+		expect(toolPathCandidates("@/abs/a.ts", cwd, home, "linux")).toEqual([r(cwd, "@/abs/a.ts"), r("/abs/a.ts")]);
+		expect(toolPathCandidates("@src/a.ts", cwd, home, "linux")).toEqual([
+			r(cwd, "@src/a.ts"),
+			r(cwd, "src/a.ts"), // the pre-1.11 reading, checked too
+		]);
 	});
 
 	it("expands ~ and ~/", () => {
 		expect(resolveToolPath("~", cwd, home, "linux")).toBe(r(home));
 		expect(resolveToolPath("~/notes/x.md", cwd, home, "linux")).toBe(r(join(home, "notes/x.md")));
-		expect(resolveToolPath("@~/x", cwd, home, "linux")).toBe(r(join(home, "x")));
+		expect(toolPathCandidates("@~/x", cwd, home, "linux")).toContain(r(join(home, "x"))); // the pre-1.11 reading
 		expect(resolveToolPath("~user/x", cwd, home, "linux")).toBe(r(cwd, "~user/x")); // not expanded, like pi
 	});
 
@@ -38,8 +48,12 @@ describe("resolveToolPath", () => {
 		expect(() => resolveToolPath("file://%zz", cwd, home, "linux")).not.toThrow();
 	});
 
-	it("normalises Unicode spaces to a plain space", () => {
-		expect(resolveToolPath("a\u00A0b\u202Fc\u3000d.ts", cwd, home, "linux")).toBe(r(cwd, "a b c d.ts"));
+	it("keeps Unicode spaces as written, and offers the folded reading too", () => {
+		expect(resolveToolPath("a\u00A0b\u202Fc\u3000d.ts", cwd, home, "linux")).toBe(r(cwd, "a\u00A0b\u202Fc\u3000d.ts"));
+		expect(toolPathCandidates("a\u00A0b\u202Fc\u3000d.ts", cwd, home, "linux")).toEqual([
+			r(cwd, "a\u00A0b\u202Fc\u3000d.ts"),
+			r(cwd, "a b c d.ts"), // what pi < 1.11 resolved it to
+		]);
 	});
 
 	it("handles Windows shell paths and ~\\ on win32 only", () => {
@@ -62,14 +76,18 @@ describe("contract: identical to pi's own path resolution", () => {
 		expect(existsSync(PI)).toBe(true);
 	});
 
-	it("resolveToolPath === pi's resolveToCwd for a battery of inputs", async () => {
+	it("every path pi's resolveToCwd produces is one the guard checks", async () => {
 		const { resolveToCwd } = (await import(PI)) as { resolveToCwd: (p: string, cwd: string) => string };
 		const cwd = mkdtempSync(join(tmpdir(), "pi-contract-"));
 		const inputs = [
 			"a.ts", "dir/a.ts", "./a.ts", "../a.ts", "/abs/a.ts", "@a.ts", "@dir/a.ts", "@/abs/a.ts", "~", "~/x", "@~/x",
 			"~other/x", "a\u00A0b.ts", "a\u202Fb.ts", "@a\u3000b.ts", pathToFileURL("/tmp/x y.ts").href, "dir//a.ts", "dir/../a.ts", "",
 		];
-		for (const input of inputs) expect(resolveToolPath(input, cwd), JSON.stringify(input)).toBe(resolveToCwd(input, cwd));
+		for (const input of inputs) {
+			expect(toolPathCandidates(input, cwd, homedir(), process.platform), JSON.stringify(input)).toContain(
+				resolveToCwd(input, cwd),
+			);
+		}
 		expect(homedir().length).toBeGreaterThan(0);
 		rmSync(cwd, { recursive: true, force: true });
 	});

@@ -66,7 +66,7 @@ Recorded from a real pi with only this plugin loaded; a small scripted mock mode
 { "maxWriteLines": 40, "scaffold": true, "ignore": ["CHANGELOG.md", "*.lock"] }
 ```
 
-`ignore` globs (`*` = anything but `/`, `?` = one such character) match the path relative to the working directory or the file name, however the path is spelled (`./x`, `@x`, absolute, `\`).
+`ignore` globs (`*` = anything but `/`, `?` = one such character) match the path relative to the working directory or the file name, however the path is spelled (`./x`, `@x`, absolute, `\`) — under every reading of it the guard considers, so a pi < 1.11 and a pi 1.11+ spelling of the same file behave the same.
 
 ## Notes
 
@@ -78,7 +78,8 @@ Recorded from a real pi with only this plugin loaded; a small scripted mock mode
 ## Security notes
 
 - **A token saver, not a sandbox.** It guards pi's `write` tool. An agent can still write files through `bash`; the guard exists to keep wasteful rewrites out of your context, not to confine the agent.
-- **Same path as the tool.** Paths are resolved exactly like pi's own tools (`@file`, `~/file`, `file://`, Unicode spaces, Windows shell paths), so those spellings can't slip past it. A contract test compares it with pi's real `resolveToCwd`.
+- **Same path as the tool, both ways it can be read.** pi 1.11.0 changed path identity on two counts at once: before it, a leading `@` was an alias (`@x` meant `x`) and Unicode spaces were folded into plain ones; from 1.11.0 on, `@x` and `a\u00A0b.ts` name exactly what they spell. A plugin cannot tell which pi is executing it — every resolver (ESM, CommonJS, a `node_modules` walk) finds the *plugin's own* copy, which can be a different version from the host — so edit-first does not infer a version and does not guess: it resolves **both readings** and guards both. Whichever one the host writes, it is checked, so neither generation can be bypassed.
+  The cost is a false block: writing a new `@x` while an unrelated large `x` exists is blocked, as is writing a `@Cargo.toml` in an empty directory (the pre-1.11 reading of it is the manifest). `/edit-first allow` releases it: one grant, spent by the first write whose every possible target it names (`/edit-first allow @x` covers both readings; `/edit-first allow x` does not authorise a write that could also touch a separate `@x`). `ignore` is judged per reading, so ignoring `x` does not exempt a large `@x`. A contract test asserts that pi's own `resolveToCwd` always lands on one of the paths the guard checks.
 - **Fails open.** pi blocks a tool when a `tool_call` handler throws, so any unexpected error here means "allow": the guard can never stop legitimate work.
 - **Constant memory.** Line counts are streamed (64 KB chunks, early exit), never the whole file.
 - No network access, no shell commands, **zero runtime dependencies**.

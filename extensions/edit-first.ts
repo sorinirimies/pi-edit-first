@@ -95,14 +95,29 @@ function normalizeWindowsShellPath(filePath: string): string {
 	return `${m[1].toUpperCase()}:\\${m[2]?.replaceAll("/", "\\") ?? ""}`;
 }
 
+/**
+ * pi changed how tool paths are read in 1.11.0, on two counts at once: up to 1.10.x a leading `@` was
+ * stripped (`@a` meant `a`) and Unicode spaces were folded into plain ones; from 1.11.0 on both are
+ * literal. A plugin cannot know which host is running it — `import.meta.resolve` and a `node_modules`
+ * walk both find the *plugin's own* copy of pi, which may be a different version from the executing
+ * one — so the guard does not infer: it resolves EVERY reading and guards all of them. That is the safe
+ * direction, because the host writes one of them; the cost is a false block when a new `@x` is written
+ * while an unrelated `x` exists (see README).
+ */
+export type PathTarget = {
+	/** The reading that produced this path: the path as written, or the pre-1.11 form of it. */
+	spelling: string;
+	path: string;
+};
+
+/** The path maths pi applies to one spelling: no `@` or Unicode-space rewriting left to do. */
 export function resolveToolPath(
 	input: string,
 	cwd: string,
 	home: string = homedir(),
 	platform: string = process.platform,
 ): string {
-	let p = input.replace(UNICODE_SPACES, " ");
-	if (p.startsWith("@")) p = p.slice(1);
+	let p = input;
 	if (platform === "win32") p = normalizeWindowsShellPath(p);
 	if (p === "~") p = home;
 	else if (p.startsWith("~/") || (platform === "win32" && p.startsWith("~\\"))) p = join(home, p.slice(2));
@@ -114,6 +129,45 @@ export function resolveToolPath(
 		}
 	}
 	return isAbsolute(p) ? resolve(p) : resolve(cwd, p);
+}
+
+/** `input` with its leading `@` dropped, unless that would leave nothing to name. */
+function withoutAt(input: string): string {
+	return input.startsWith("@") && input.length > 1 ? input.slice(1) : input;
+}
+
+/**
+ * The spellings the two host generations read `input` as, in that order: pi >= 1.11 reads it literally,
+ * pi < 1.11 strips the `@` and folds Unicode spaces into plain ones. One entry when they agree.
+ */
+export function pathSpellings(input: string): string[] {
+	const legacy = withoutAt(input).replace(UNICODE_SPACES, " ");
+	return legacy === input ? [input] : [input, legacy];
+}
+
+/** Every path `input` may name, the literal reading first, without repeats. */
+export function toolPathTargets(
+	input: string,
+	cwd: string,
+	home: string = homedir(),
+	platform: string = process.platform,
+): PathTarget[] {
+	const seen = new Map<string, PathTarget>();
+	for (const spelling of pathSpellings(input)) {
+		const path = resolveToolPath(spelling, cwd, home, platform);
+		if (!seen.has(path)) seen.set(path, { spelling, path });
+	}
+	return [...seen.values()];
+}
+
+/** Every path `input` may name, the literal reading first, without repeats. */
+export function toolPathCandidates(
+	input: string,
+	cwd: string,
+	home: string = homedir(),
+	platform: string = process.platform,
+): string[] {
+	return toolPathTargets(input, cwd, home, platform).map((t) => t.path);
 }
 
 /**
@@ -169,13 +223,14 @@ export default function editFirst(pi: ExtensionAPI) {
 	let config: Config = { ...DEFAULTS };
 	let enabled = true;
 	let blocked = 0;
-	const allowed = new Set<string>();
+	// Each entry is one `/edit-first allow` grant: every path the grant may name, consumed as a group.
+	const allowed: Set<string>[] = [];
 
 	pi.on("session_start", async () => {
 		config = await loadConfig();
 		enabled = true;
 		blocked = 0;
-		allowed.clear();
+		allowed.length = 0;
 	});
 
 	/**
@@ -187,13 +242,25 @@ export default function editFirst(pi: ExtensionAPI) {
 
 		const raw = event.input?.path;
 		if (typeof raw !== "string" || raw === "") return undefined;
-		const abs = resolveToolPath(raw, ctx.cwd);
+		// Every path the host may mean by `raw`. A host reads one of them; the guard refuses to guess which.
+		const targets = toolPathTargets(raw, ctx.cwd, undefined, undefined);
 
-		if (allowed.delete(abs)) return undefined; // `allow` is one-shot: this rewrite only
-		// Match the ignore list against the cwd-relative path too, so `./x`, `@x` or an absolute path can't miss it.
-		if (matchesIgnore(raw, config.ignore) || matchesIgnore(relative(resolve(ctx.cwd), abs), config.ignore)) {
+		// A grant authorises only a write whose every possible target it names: `/allow big.txt` must not
+		// cover a write that may also create the separate file `@big.txt`. `/allow @big.txt` names both, so
+		// it does cover a later unambiguous `big.txt` write.
+		const grant = allowed.findIndex((group) => targets.every((t) => group.has(t.path)));
+		if (grant !== -1) {
+			// One-shot, and only once it is spent: a write it does not cover leaves it in place. Taking the
+			// whole group keeps the other spelling of the same file from lingering as a second licence.
+			allowed.splice(grant, 1);
 			return undefined;
 		}
+
+		// `ignore` is judged per reading: ignoring `big.txt` must not exempt a large literal `@big.txt`.
+		const checked = targets.filter(
+			(t) => !matchesIgnore(t.spelling, config.ignore) && !matchesIgnore(relative(resolve(ctx.cwd), t.path), config.ignore),
+		);
+		if (checked.length === 0) return undefined;
 
 		const deny = (reason: string) => {
 			blocked++;
@@ -201,30 +268,33 @@ export default function editFirst(pi: ExtensionAPI) {
 			return { block: true as const, reason };
 		};
 
-		if (existsSync(abs)) {
+		for (const target of checked) {
+			if (!existsSync(target.path)) continue;
 			let count: { lines: number; capped: boolean };
 			try {
-				count = await countLinesCapped(abs, config.maxWriteLines + COUNT_HEADROOM);
+				count = await countLinesCapped(target.path, config.maxWriteLines + COUNT_HEADROOM);
 			} catch {
-				return undefined;
+				continue; // unreadable here: fail open for this reading, but the others are still checked
 			}
 			if (count.lines > config.maxWriteLines) {
 				const size = count.capped ? `over ${count.lines} lines` : `${count.lines} lines`;
+				const named = target.spelling === raw ? `"${raw}"` : `"${raw}" (that is ${target.path})`;
 				return deny(
-					`"${raw}" exists (${size}). Do not rewrite whole files: use the edit tool with small targeted replacements. ` +
+					`${named} exists (${size}). Do not rewrite whole files: use the edit tool with small targeted replacements. ` +
 						`If a full rewrite is truly required, ask the user to run /edit-first allow ${raw}.`,
 				);
 			}
-			return undefined;
 		}
 
 		if (config.scaffold) {
-			const scaffold = SCAFFOLDS[basename(abs)];
-			if (scaffold && dirname(abs) === resolve(ctx.cwd)) {
-				const hasProject = scaffold.exists.some((f) => existsSync(join(dirname(abs), f)));
+			for (const target of checked) {
+				if (existsSync(target.path)) continue;
+				const scaffold = SCAFFOLDS[basename(target.path)];
+				if (!scaffold || dirname(target.path) !== resolve(ctx.cwd)) continue;
+				const hasProject = scaffold.exists.some((f) => existsSync(join(dirname(target.path), f)));
 				if (!hasProject) {
 					return deny(
-						`No project here yet. Do not hand-write ${basename(abs)}: ${scaffold.hint}, then fill in the logic.`,
+						`No project here yet. Do not hand-write ${basename(target.path)}: ${scaffold.hint}, then fill in the logic.`,
 					);
 				}
 			}
@@ -253,12 +323,17 @@ export default function editFirst(pi: ExtensionAPI) {
 			if (cmd === "off") enabled = false;
 			else if (cmd === "on") enabled = true;
 			else if (cmd === "allow" && rest !== "") {
-				allowed.add(resolveToolPath(rest, ctx.cwd));
+				// One grant covering every reading of that path, so it holds whichever way the host reads it,
+				// and it is spent as a whole by the first write it covers. Repeating the same command adds
+				// nothing, exactly like the single set this used to be.
+				const group = new Set(toolPathCandidates(rest, ctx.cwd, undefined, undefined));
+				const already = allowed.some((g) => g.size === group.size && [...group].every((p) => g.has(p)));
+				if (!already) allowed.push(group);
 				ctx.ui.notify(`edit-first: the next full rewrite of ${rest} is allowed`, "info");
 				return;
 			}
 			const usage = cmd === "" || cmd === "on" || cmd === "off" ? "" : " · usage: /edit-first [on|off|allow <path>]";
-			const pending = allowed.size > 0 ? ` · allowed=${allowed.size}` : "";
+			const pending = allowed.length > 0 ? ` · allowed=${allowed.length}` : "";
 			ctx.ui.notify(
 				`edit-first: ${enabled ? "on" : "off"} · maxWriteLines=${config.maxWriteLines} · scaffold=${config.scaffold} · blocked=${blocked}${pending}${usage}`,
 				"info",
